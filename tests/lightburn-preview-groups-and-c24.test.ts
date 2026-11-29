@@ -11,12 +11,7 @@ test("generateLightBurnSvgForPreview recolors T1 shapes inside ShapeGroups and p
       { x: 10, y: 10 },
       { x: 0, y: 10 },
     ],
-    prims: [
-      { type: 0 },
-      { type: 0 },
-      { type: 0 },
-      { type: 0 },
-    ],
+    prims: [{ type: 0 }, { type: 0 }, { type: 0 }, { type: 0 }],
     isClosed: true,
   })
   const group = new ShapeGroup()
@@ -29,12 +24,7 @@ test("generateLightBurnSvgForPreview recolors T1 shapes inside ShapeGroups and p
       { x: 30, y: 10 },
       { x: 20, y: 10 },
     ],
-    prims: [
-      { type: 0 },
-      { type: 0 },
-      { type: 0 },
-      { type: 0 },
-    ],
+    prims: [{ type: 0 }, { type: 0 }, { type: 0 }, { type: 0 }],
     isClosed: true,
   })
 
