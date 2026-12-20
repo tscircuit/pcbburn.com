@@ -37,7 +37,7 @@ const getCutSettingChildValue = (cutSetting: Element, tagName: string) =>
   cutSetting.getElementsByTagName(tagName).item(0)?.getAttribute("Value")
 
 export const getExistingCutSettings = (xml: string | undefined) => {
-  if (!xml || typeof window === "undefined") return []
+  if (!xml || typeof DOMParser === "undefined") return []
 
   const doc = new DOMParser().parseFromString(xml, "application/xml")
   if (doc.querySelector("parsererror")) return []
@@ -45,30 +45,36 @@ export const getExistingCutSettings = (xml: string | undefined) => {
   return Array.from(doc.getElementsByTagName("CutSetting"))
     .flatMap((cutSetting): ExistingCutSetting[] => {
       const type = cutSetting.getAttribute("type") ?? "Cut"
-      const index = Number(getCutSettingChildValue(cutSetting, "index"))
-      const name = getCutSettingChildValue(cutSetting, "name")
-      if (!Number.isFinite(index) || !name) return []
+      const rawIndex = getCutSettingChildValue(cutSetting, "index")?.trim()
+      if (!rawIndex) return []
+      const index = Number(rawIndex)
+      const name = getCutSettingChildValue(cutSetting, "name")?.trim()
+      if (!Number.isInteger(index) || index < 0 || !name) return []
 
       return [{ index, name, type }]
     })
     .sort((a, b) => a.index - b.index)
 }
 
-const normalizeSvgColor = (value: string | null) => value?.toUpperCase()
+const normalizeSvgColor = (value: string | null) => value?.trim().toUpperCase()
 
 export const applyCutSettingVisibility = (
   svg: string,
   hiddenCutIndexes: number[],
 ) => {
-  if (!svg || hiddenCutIndexes.length === 0 || typeof window === "undefined") {
+  if (
+    !svg ||
+    hiddenCutIndexes.length === 0 ||
+    typeof DOMParser === "undefined" ||
+    typeof XMLSerializer === "undefined"
+  ) {
     return svg
   }
 
   const hiddenColors = new Set(
     hiddenCutIndexes
-      .map((index) => LIGHTBURN_COLORS[index])
-      .filter(Boolean)
-      .map((color) => color.toUpperCase()),
+      .filter((index) => Object.hasOwn(LIGHTBURN_COLORS, index))
+      .map((index) => LIGHTBURN_COLORS[index]!.toUpperCase()),
   )
   if (hiddenColors.size === 0) return svg
 

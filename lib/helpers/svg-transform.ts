@@ -12,6 +12,9 @@ export const IDENTITY_MATRIX: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
  * - tx centers horizontally: (containerW - scaledSvgW) / 2
  * - ty centers vertically: (containerH - scaledSvgH) / 2
  */
+const isPositiveFinite = (value: number): boolean =>
+  Number.isFinite(value) && value > 0
+
 export function computeFitTransform(
   svgElement: SVGSVGElement,
   containerElement: HTMLElement,
@@ -19,7 +22,7 @@ export function computeFitTransform(
   const containerW = containerElement.clientWidth
   const containerH = containerElement.clientHeight
 
-  if (containerW === 0 || containerH === 0) {
+  if (!isPositiveFinite(containerW) || !isPositiveFinite(containerH)) {
     return IDENTITY_MATRIX
   }
 
@@ -27,8 +30,12 @@ export function computeFitTransform(
   let svgW: number
   let svgH: number
 
-  const viewBox = svgElement.viewBox.baseVal
-  if (viewBox && viewBox.width > 0 && viewBox.height > 0) {
+  const viewBox = svgElement.viewBox?.baseVal
+  if (
+    viewBox &&
+    isPositiveFinite(viewBox.width) &&
+    isPositiveFinite(viewBox.height)
+  ) {
     svgW = viewBox.width
     svgH = viewBox.height
   } else {
@@ -43,7 +50,7 @@ export function computeFitTransform(
     }
   }
 
-  if (svgW === 0 || svgH === 0) {
+  if (!isPositiveFinite(svgW) || !isPositiveFinite(svgH)) {
     return IDENTITY_MATRIX
   }
 
